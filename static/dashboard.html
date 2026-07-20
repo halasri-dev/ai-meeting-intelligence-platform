@@ -1,0 +1,151 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>AI Meeting Intelligence</title>
+    <link rel="stylesheet" href="/static/style.css">
+</head>
+<body>
+
+<!-- TASK EDIT MODAL -->
+<div id="editModal" style="display:none" class="modal-overlay">
+    <div class="modal-box">
+        <h2>✏️ Edit Task</h2>
+        <input type="hidden" id="editTaskId">
+
+        <label>Task Description</label>
+        <textarea id="editTaskText" rows="3"></textarea>
+
+        <label>Owner</label>
+        <input type="text" id="editOwner">
+
+        <label>Priority</label>
+        <select id="editPriority">
+            <option value="High">High</option>
+            <option value="Medium">Medium</option>
+            <option value="Low">Low</option>
+        </select>
+
+        <label>Deadline</label>
+        <input type="date" id="editDeadline">
+
+        <div style="display:flex;gap:10px;margin-top:16px">
+            <button class="success" onclick="saveTaskEdit()">Save Changes</button>
+            <button class="danger" onclick="closeEditModal()">Cancel</button>
+        </div>
+    </div>
+</div>
+
+<div class="container">
+
+    <h1>🤖 AI Meeting Intelligence Platform</h1>
+
+    <!-- ANALYTICS CARDS -->
+    <div class="analytics-grid">
+        <div class="card">
+            <p class="label">Meetings</p>
+            <h2 id="meetingsCount">—</h2>
+        </div>
+        <div class="card">
+            <p class="label">Tasks</p>
+            <h2 id="tasksCount">—</h2>
+        </div>
+        <div class="card">
+            <p class="label">High Priority</p>
+            <h2 id="highPriority">—</h2>
+        </div>
+        <div class="card">
+            <p class="label">Completion</p>
+            <h2 id="completionRate">—</h2>
+        </div>
+        <div class="card">
+            <p class="label">Pending Approval</p>
+            <h2 id="pendingApprovals">—</h2>
+        </div>
+        <div class="card">
+            <p class="label">Overdue</p>
+            <h2 id="overdueTasks">—</h2>
+        </div>
+    </div>
+
+    <!-- CHARTS ROW -->
+    <div class="charts-row">
+        <div class="chart-box">
+            <h3>Task Status Breakdown</h3>
+            <div style="position:relative;height:180px">
+                <canvas id="statusChart"></canvas>
+            </div>
+        </div>
+        <div class="chart-box">
+            <h3>Priority Distribution</h3>
+            <div style="position:relative;height:180px">
+                <canvas id="priorityChart"></canvas>
+            </div>
+        </div>
+        <div class="chart-box">
+            <h3>Approval Status</h3>
+            <div style="position:relative;height:180px">
+                <canvas id="approvalChart"></canvas>
+            </div>
+        </div>
+    </div>
+
+    <!-- UPLOAD -->
+    <div class="upload-box">
+        <h2>Upload Meeting Audio</h2>
+        <input type="file" id="audioFile"
+               accept=".mp3,.wav,.m4a,.ogg,.flac,.mp4">
+        <br>
+        <button onclick="uploadAudio()">🚀 Upload &amp; Process</button>
+        <div id="uploadStatus" class="status-msg"></div>
+    </div>
+
+    <!-- PIPELINE STEPS -->
+    <div id="pipelineBox" class="pipeline-box" style="display:none">
+        <h2>⚡ Live Pipeline Progress</h2>
+        <div id="pipelineSteps"></div>
+    </div>
+
+    <!-- EMPLOYEES -->
+    <div class="section-box">
+        <h2>👥 Employees</h2>
+        <div class="employee-form">
+            <input type="text" id="empName" placeholder="Name">
+            <input type="text" id="empEmail" placeholder="Email">
+            <input type="text" id="empDept" placeholder="Department">
+            <input type="text" id="empRole" placeholder="Role">
+            <button onclick="addEmployee()">Add Employee</button>
+        </div>
+        <div id="employeeList"></div>
+    </div>
+
+    <!-- SEARCH + MEETINGS -->
+    <div class="section-box">
+        <h2>📋 Meetings</h2>
+
+        <div class="search-bar">
+            <input
+                type="text"
+                id="searchInput"
+                placeholder="🔍 Search transcripts and summaries..."
+                oninput="handleSearch(this.value)"
+            >
+            <button onclick="clearSearch()" id="clearBtn"
+                    style="display:none;background:#334155;color:white">
+                ✕ Clear
+            </button>
+        </div>
+
+        <div id="searchResults" style="display:none">
+            <div id="searchResultsList"></div>
+        </div>
+
+        <div id="meetingsList"></div>
+    </div>
+
+</div>
+
+<!-- Chart.js MUST load before app.js -->
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
+<script src="/static/app.js"></script>
+</body>
+</html>

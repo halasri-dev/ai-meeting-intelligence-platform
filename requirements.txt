@@ -1,0 +1,12 @@
+fastapi
+uvicorn
+python-multipart
+python-dotenv
+requests
+apscheduler
+openai-whisper
+groq
+pydantic
+boto3
+langgraph
+sentence-transformers
