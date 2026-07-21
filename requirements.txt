@@ -10,3 +10,8 @@ pydantic
 boto3
 langgraph
 sentence-transformers
+
+# eval-harness audio generation only (generate_eval_audio.py), not
+# needed by the running app itself
+edge-tts
+pydub
