@@ -1,4 +1,11 @@
+from dotenv import load_dotenv
 from langgraph.graph import END, START, StateGraph
+
+# Explicit rather than relying on the side effect of importing the
+# agent modules below (each of which happens to call load_dotenv()
+# itself) — LANGSMITH_TRACING etc. need to be in os.environ before
+# the graph is ever invoked, and that shouldn't depend on import order.
+load_dotenv()
 
 from modules.agents.action_item_agent import action_item_agent
 from modules.agents.conflict_detector import detect_conflicts

@@ -45,6 +45,18 @@ with no group choice made anywhere, the correct output is an EMPTY
 decisions list. Do not invent a decision just because people agreed to
 their own tasks.
 
+The transcript may use anonymous speaker labels like "SPEAKER_00:",
+"SPEAKER_01:" instead of names, when diarization ran but couldn't
+identify who's who. When a decision traces to a SPEAKER_XX label, try
+to resolve their real name from context — for example, if one speaker
+addresses another by name, or someone's role/identity becomes clear
+from what they say. Only resolve a name when context genuinely
+supports it.
+
+If you cannot resolve a real name, made_by MUST be exactly "Team" or
+"Unassigned" — never output a SPEAKER_XX label itself as made_by. A
+raw speaker label is not a name and must never appear in that field.
+
 Return ONLY valid JSON, no extra text, no markdown:
 {
   "decisions": [
@@ -61,6 +73,10 @@ Rules:
   as agreement
 - Tentative offers or maybes are NOT firm decisions — leave them out
 - made_by "Team" if it's a group decision with no clear single owner
+- Do not guess a name for a SPEAKER_XX label unless context clearly
+  supports it
+- Never put a SPEAKER_XX label in made_by — it is either a resolved
+  real name, "Team", or exactly "Unassigned", nothing else
 - Do not fabricate decisions not in the transcript
 - An empty decisions list is the CORRECT output for meetings that are
   just task assignments with no real decision made

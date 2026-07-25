@@ -19,15 +19,17 @@ from apscheduler.schedulers.background import BackgroundScheduler
 load_dotenv()
 
 from modules.transcriber import transcribe_audio, transcribe_with_speakers
-from modules.llm_processor import process_meeting_transcript
 from modules.task_assigner import assign_tasks
 from modules.email_sender import send_manager_approval_email
 from modules.approval_manager import approve_meeting, reject_meeting
 from modules.slack_notifier import send_slack_notification
 from modules.reminder_engine import run_reminder_engine
+from modules.agents.graph import build_meeting_graph
+from modules.agents.vector_store import ingest_meeting
+from modules.agents.qa_agent import qa_agent
 from modules.storage import (
     create_meeting, update_meeting, get_meeting,
-    get_all_meetings, save_tasks, init_steps,
+    get_all_meetings, save_tasks, save_decisions, init_steps,
     update_step, get_steps, update_task_status,
     log_activity, update_task, delete_task,
     create_task, update_summary, get_activity_logs,
@@ -35,15 +37,27 @@ from modules.storage import (
     get_all_employees, DB_PATH,
 )
 
+# Compiled once at module load, not per-request — same reasoning as
+# every other lazy-singleton in this project (Whisper model, pyannote
+# pipeline, embedder): compiling a graph on every upload is wasted work.
+MEETING_GRAPH = build_meeting_graph()
+
 # =========================================================
 # APP
 # =========================================================
 
 app = FastAPI(title="AI Meeting Intelligence Platform", version="2.0.0")
 
+# Dashboard itself doesn't need this open (same-origin fetches aren't
+# subject to CORS) — this only matters for cross-origin callers (a
+# separate frontend, API testing tools). Defaults cover local dev;
+# ALLOWED_ORIGINS lets a deployed URL be added without a code change.
+_default_origins = "http://127.0.0.1:8000,http://localhost:8000"
+allowed_origins = os.getenv("ALLOWED_ORIGINS", _default_origins).split(",")
+
 app.add_middleware(
     CORSMiddleware,
-    allow_origins=["http://127.0.0.1:8000", "http://localhost:8000"],
+    allow_origins=allowed_origins,
     allow_methods=["*"],
     allow_headers=["*"],
 )
@@ -57,7 +71,15 @@ os.makedirs(UPLOAD_DIR, exist_ok=True)
 # HMAC TOKEN
 # =========================================================
 
-APPROVAL_SECRET = os.getenv("APPROVAL_SECRET", "change_me_in_production")
+APPROVAL_SECRET = os.getenv("APPROVAL_SECRET")
+
+if not APPROVAL_SECRET:
+    raise RuntimeError(
+        "APPROVAL_SECRET is not set. Refusing to start with an insecure "
+        "default — approve/reject links are HMAC-signed with this value, "
+        "and a missing secret would mean anyone could forge a valid link. "
+        "Set APPROVAL_SECRET in the environment before starting the app."
+    )
 
 
 def make_token(meeting_id: str) -> str:
@@ -498,6 +520,25 @@ def search_meetings(q: str = ""):
 
 
 # =========================================================
+# Q&A (RAG over past meetings)
+# =========================================================
+
+@app.get("/ask")
+def ask_question(q: str = ""):
+
+    if not q or len(q.strip()) < 3:
+        return {"answer": "", "source_meeting_ids": [], "query": q}
+
+    result = qa_agent(q.strip())
+
+    return {
+        "answer": result["answer"],
+        "source_meeting_ids": result["source_meeting_ids"],
+        "query": q,
+    }
+
+
+# =========================================================
 # PDF EXPORT
 # =========================================================
 
@@ -773,13 +814,39 @@ def process_pipeline(audio_path: str, meeting_id: str):
         update_step(meeting_id, 1, "done", "Audio transcribed")
         log_activity(meeting_id, "Transcription complete")
 
-        # STEP 2 — AI Analysis
-        update_step(meeting_id, 2, "in_progress", "Analysing with Groq AI...")
-        result = process_meeting_transcript(transcript)
-        summary = result.get("summary", "")
-        tasks = result.get("tasks", [])
-        update_step(meeting_id, 2, "done", f"{len(tasks)} tasks extracted by AI")
-        log_activity(meeting_id, f"AI extracted {len(tasks)} tasks")
+        # STEP 2 — AI Analysis (LangGraph: Summarizer, Action Item,
+        # Decision Tracker agents in parallel, then conflict detection
+        # and the Judge if a real conflict is found)
+        update_step(meeting_id, 2, "in_progress", "Analysing with AI agents...")
+        graph_result = MEETING_GRAPH.invoke({"transcript": transcript})
+        summary = graph_result.get("summary", "")
+
+        # Field-name adapter: the graph's TaskItem uses "text" for the
+        # description, but save_tasks()/the tasks table expect "task" —
+        # mapping explicitly here rather than teaching storage.py two
+        # different task shapes.
+        tasks = [
+            {
+                "task": t["text"],
+                "owner": t["owner"],
+                "priority": t["priority"],
+                "deadline": t["deadline"],
+            }
+            for t in graph_result.get("final_tasks", [])
+        ]
+        decisions = [
+            {"decision_text": d["text"], "made_by": d["made_by"]}
+            for d in graph_result.get("final_decisions", [])
+        ]
+
+        update_step(
+            meeting_id, 2, "done",
+            f"{len(tasks)} task(s), {len(decisions)} decision(s) extracted by AI agents"
+        )
+        log_activity(
+            meeting_id,
+            f"AI agents extracted {len(tasks)} task(s), {len(decisions)} decision(s)"
+        )
 
         # STEP 3 — Task Assignment
         update_step(meeting_id, 3, "in_progress", "Assigning tasks...")
@@ -795,8 +862,15 @@ def process_pipeline(audio_path: str, meeting_id: str):
             approval_status="pending",
         )
         save_tasks(meeting_id, assigned)
+        save_decisions(meeting_id, decisions)
         meeting_data = get_meeting(meeting_id)
         log_activity(meeting_id, "Meeting saved")
+
+        # Index for Q&A — best-effort, protects its own errors
+        # internally (see vector_store.ingest_meeting), so a failure
+        # here never marks the meeting itself as failed
+        ingest_meeting(meeting_id, transcript, meeting_data.get("created_at", ""))
+        log_activity(meeting_id, "Indexed for Q&A")
 
         # STEP 5 — Approval Email
         update_step(meeting_id, 4, "in_progress", "Sending approval email...")

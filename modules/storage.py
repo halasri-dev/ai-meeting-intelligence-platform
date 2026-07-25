@@ -55,6 +55,16 @@ def init_db():
     """)
 
     cursor.execute("""
+    CREATE TABLE IF NOT EXISTS decisions (
+        id INTEGER PRIMARY KEY AUTOINCREMENT,
+        meeting_id TEXT,
+        decision_text TEXT,
+        made_by TEXT,
+        created_at TEXT
+    )
+    """)
+
+    cursor.execute("""
     CREATE TABLE IF NOT EXISTS employees (
         id INTEGER PRIMARY KEY AUTOINCREMENT,
         name TEXT UNIQUE,
@@ -209,6 +219,19 @@ def get_meeting(meeting_id):
         dict(t) for t in cursor.fetchall()
     ]
 
+    cursor.execute(
+        """
+        SELECT * FROM decisions
+        WHERE meeting_id=?
+        ORDER BY id ASC
+        """,
+        (meeting_id,)
+    )
+
+    meeting_dict["decisions"] = [
+        dict(d) for d in cursor.fetchall()
+    ]
+
     conn.close()
     return meeting_dict
 
@@ -237,6 +260,17 @@ def get_all_meetings():
             (m["id"],)
         )
         d["tasks"] = [dict(t) for t in cursor.fetchall()]
+
+        cursor.execute(
+            """
+            SELECT * FROM decisions
+            WHERE meeting_id=?
+            ORDER BY id ASC
+            """,
+            (m["id"],)
+        )
+        d["decisions"] = [dict(dec) for dec in cursor.fetchall()]
+
         results.append(d)
 
     conn.close()
@@ -280,6 +314,35 @@ def save_tasks(meeting_id, tasks):
                 task.get("deadline"),
                 task.get("priority"),
                 task.get("status", "pending"),
+                datetime.now().isoformat(),
+            )
+        )
+
+    conn.commit()
+    conn.close()
+
+
+# =========================================================
+# DECISIONS
+# =========================================================
+
+def save_decisions(meeting_id, decisions):
+
+    conn = sqlite3.connect(DB_PATH)
+    cursor = conn.cursor()
+
+    for decision in decisions:
+        cursor.execute(
+            """
+            INSERT INTO decisions (
+                meeting_id, decision_text, made_by, created_at
+            )
+            VALUES (?, ?, ?, ?)
+            """,
+            (
+                meeting_id,
+                decision.get("decision_text"),
+                decision.get("made_by"),
                 datetime.now().isoformat(),
             )
         )

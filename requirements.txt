@@ -9,9 +9,21 @@ groq
 pydantic
 boto3
 langgraph
+langsmith
 sentence-transformers
 
 # eval-harness audio generation only (generate_eval_audio.py), not
 # needed by the running app itself
 edge-tts
 pydub
+
+# speaker diarization (modules/speaker_diarizer.py), gated behind
+# USE_SPEAKER_DIARIZATION — these were used by the code but missing
+# from this file
+torch
+pyannote.audio
+librosa
+
+# Q&A Agent / RAG vector store (modules/agents/vector_store.py) — local,
+# free, no API key
+chromadb

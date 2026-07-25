@@ -17,14 +17,17 @@ class DecisionItem(TypedDict):
 
 
 class ConflictItem(TypedDict):
-    task: TaskItem
-    decision: DecisionItem
+    type: str  # "task_vs_decision" | "decision_vs_decision"
+    item_a: dict
+    item_b: dict
     similarity: float
 
 
 class JudgeVerdict(TypedDict):
     conflict_index: int
-    verdict: str  # "task" | "decision" | "both"
+    # "task" | "decision" | "both" for task_vs_decision conflicts,
+    # "first" | "second" | "both" for decision_vs_decision conflicts
+    verdict: str
     reasoning: str
 
 

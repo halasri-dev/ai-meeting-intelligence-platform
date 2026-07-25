@@ -13,29 +13,37 @@ client = Groq(api_key=os.getenv("GROQ_API_KEY"))
 MODEL = "llama-3.3-70b-versatile"
 
 SYSTEM_PROMPT = """
-You are the Judge Agent in a meeting-intelligence pipeline. Two other
-agents independently extracted items from the same meeting transcript:
-an Action Item Agent (finds tasks) and a Decision Tracker Agent (finds
-decisions). Their outputs sometimes overlap — the same real event gets
-tagged as a task by one agent and a decision by the other. You resolve
-each of these overlaps.
+You are the Judge Agent in a meeting-intelligence pipeline. You
+resolve two different kinds of conflicts flagged between items other
+agents extracted from the same transcript.
 
-You will receive a JSON array of conflict pairs, each with an index, a
-task extraction, and a decision extraction. For EACH conflict, decide:
+1. TASK_VS_DECISION — an Action Item Agent and a Decision Tracker
+   Agent both extracted something from the same real event: one calls
+   it a task, the other calls it a decision. Decide:
+   - "task": this is really just an action item — discard item_b
+   - "decision": this is really just a decision — discard item_a
+   - "both": a decision was made AND it produced a genuine follow-up
+     action item — keep both
 
-- "task": this is really just an action item — the decision framing is
-  a misread, discard it
-- "decision": this is really just a decision that was made — no
-  separate action item exists, discard the task
-- "both": a decision was made AND it produced a genuine follow-up
-  action item — keep both
+2. DECISION_VS_DECISION — the Decision Tracker extracted two decisions
+   that look like they're resolving the same question, e.g. one is an
+   initial proposal or position and the other is what the group
+   actually settled on. Decide:
+   - "first": item_a is the real, final decision — discard item_b
+   - "second": item_b is the real, final decision — discard item_a
+   - "both": on closer look these are genuinely different decisions,
+     not the same question — keep both
+
+You will receive a JSON array of conflicts, each with an index, a
+type, item_a, and item_b. Answer using the verdict vocabulary that
+matches the conflict's type.
 
 Return ONLY valid JSON, no extra text, no markdown:
 {
   "verdicts": [
     {
       "conflict_index": 0,
-      "verdict": "task" or "decision" or "both",
+      "verdict": "one of: task, decision, both, first, second",
       "reasoning": "one short sentence"
     }
   ]
@@ -43,6 +51,11 @@ Return ONLY valid JSON, no extra text, no markdown:
 
 Rules:
 - Return exactly one verdict per conflict, using its given conflict_index
+- Use the verdict vocabulary for the conflict's type — task/decision/
+  both for task_vs_decision, first/second/both for decision_vs_decision
+- For decision_vs_decision, prefer the LATER decision as final unless
+  the transcript clearly shows otherwise — meetings usually resolve
+  competing proposals as the conversation goes on
 - Do not invent new tasks or decisions — only classify what's given
 """.strip()
 
@@ -63,8 +76,9 @@ def judge_agent(state: MeetingState) -> dict:
     payload = [
         {
             "conflict_index": i,
-            "task": c["task"]["text"],
-            "decision": c["decision"]["text"],
+            "type": c["type"],
+            "item_a": c["item_a"]["text"],
+            "item_b": c["item_b"]["text"],
             "similarity": c["similarity"],
         }
         for i, c in enumerate(conflicts)
@@ -113,6 +127,6 @@ def judge_agent(state: MeetingState) -> dict:
 
 def _clean_verdict(value) -> str:
     v = str(value or "").strip().lower()
-    if v in ("task", "decision", "both"):
+    if v in ("task", "decision", "both", "first", "second"):
         return v
     return "both"

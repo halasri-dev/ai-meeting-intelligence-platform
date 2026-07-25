@@ -27,7 +27,7 @@ def send_email(to_email: str, subject: str, body: str):
         server.send_message(msg)
         server.quit()
 
-        print(f"[email] Sent → {to_email}")
+        print(f"[email] Sent -> {to_email}")
 
     except Exception as e:
         print(f"[email] ERROR: {e}")

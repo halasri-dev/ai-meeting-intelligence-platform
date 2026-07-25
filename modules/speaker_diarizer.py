@@ -21,7 +21,7 @@ def _get_pipeline():
 
         _pipeline = Pipeline.from_pretrained(
             "pyannote/speaker-diarization-3.1",
-            use_auth_token=HF_TOKEN,
+            token=HF_TOKEN,
         )
 
         print("[diarizer] Pipeline loaded")
@@ -46,6 +46,9 @@ def diarize_audio(audio_path: str) -> list:
         "sample_rate": sample_rate,
     })
 
+    # exclusive_speaker_diarization has no overlapping turns, which is
+    # what we want when assigning each Whisper segment to exactly one
+    # speaker downstream (see transcriber.transcribe_with_speakers)
     segments = [
         {
             "speaker": speaker,
@@ -53,7 +56,7 @@ def diarize_audio(audio_path: str) -> list:
             "end": round(turn.end, 2),
         }
         for turn, _, speaker
-        in diarization.itertracks(yield_label=True)
+        in diarization.exclusive_speaker_diarization.itertracks(yield_label=True)
     ]
 
     print(f"[diarizer] {len(segments)} segments detected")

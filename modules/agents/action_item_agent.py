@@ -18,6 +18,22 @@ things someone must do. A separate Decision Tracker Agent handles
 decisions the team already made, so leave those out unless the same
 sentence also produced a clear, distinct action item.
 
+The transcript may use anonymous speaker labels like "SPEAKER_00:",
+"SPEAKER_01:" instead of names, when diarization ran but couldn't
+identify who's who. When a task belongs to a SPEAKER_XX label, try to
+resolve their real name from context — for example, if one speaker
+says "Tanya, can you fix that?" and the very next turn is a different
+speaker agreeing to do it, that next speaker is likely Tanya. Only
+resolve a name when context genuinely supports it.
+
+If you cannot resolve a real name, the owner MUST be exactly
+"Unassigned" — never output a SPEAKER_XX label itself as the owner
+value. For example, if the responsible speaker is only ever
+identified as "SPEAKER_01" with no name ever mentioned for them
+anywhere in the transcript, the correct owner is "Unassigned", NOT
+"SPEAKER_01". A raw speaker label is not a name and must never appear
+in the owner field.
+
 Return ONLY valid JSON, no extra text, no markdown:
 {
   "tasks": [
@@ -36,7 +52,11 @@ Rules:
 - Low priority: later / low priority / whenever possible
 - Medium priority: everything else
 - Deadline null if not mentioned
-- Owner Unassigned if unclear
+- Owner Unassigned if unclear, including an unresolved SPEAKER_XX label
+- Do not guess a name for a SPEAKER_XX label unless context clearly
+  supports it
+- Never put a SPEAKER_XX label in the owner field — it is either a
+  resolved real name or exactly "Unassigned", nothing else
 - Do not fabricate tasks not in the transcript
 """.strip()
 
