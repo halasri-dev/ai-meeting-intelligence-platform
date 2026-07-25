@@ -1,0 +1,222 @@
+# Full ground-truth x extracted similarity distribution
+# Generated: 2026-07-25T22:29:38.822397
+# Current MATCH_THRESHOLD: 0.45
+# Total pairs: 54
+# Sorted descending by similarity
+
+1.0000  [PASS]  meeting7  task
+    GT: 'Update the sales deck'
+    EX: 'update the sales deck'
+
+1.0000  [PASS]  meeting1  decision
+    GT: 'Cut marketing spend by 10% this quarter to offset the hiring freeze'
+    EX: 'cut marketing spend by 10% this quarter to offset the hiring freeze'
+
+1.0000  [PASS]  meeting1  decision
+    GT: 'Pause the new CRM rollout until Q4'
+    EX: 'pause the new CRM rollout until Q4'
+
+0.9921  [PASS]  meeting4  decision
+    GT: 'Roll back the pricing change for the enterprise tier starting next month'
+    EX: 'Rolling back the pricing change for the enterprise tier starting next month'
+
+0.9921  [PASS]  meeting4  decision
+    GT: 'Roll back the pricing change for the enterprise tier starting next month'
+    EX: 'Rolling back the pricing change for the enterprise tier starting next month'
+
+0.9890  [PASS]  meeting1  task
+    GT: 'Send updated budget sheet to finance'
+    EX: 'send the updated budget sheet to finance'
+
+0.9829  [PASS]  meeting7  task
+    GT: 'Update the pricing page copy for the renewal-only discount'
+    EX: 'update the pricing page copy to reflect the renewal only discount'
+
+0.9518  [PASS]  meeting8  decision
+    GT: 'Expense reports due by the 25th instead of month-end'
+    EX: 'Expense reports are now due by the 25th instead of the end of the month'
+
+0.9491  [PASS]  meeting3  task
+    GT: 'Send client call recap'
+    EX: 'send the client a call recap'
+
+0.9384  [PASS]  meeting3  task
+    GT: "Book conference room for Thursday's review"
+    EX: "book the conference room for Thursday's review"
+
+0.9343  [PASS]  meeting3  task
+    GT: 'Update onboarding doc with new steps'
+    EX: 'update the onboarding doc with the new steps'
+
+0.9340  [PASS]  meeting8  decision
+    GT: 'Move standup to 9:30am, effective Monday'
+    EX: 'Moving stand up to 9:30 instead of 9, effective Monday'
+
+0.8940  [PASS]  meeting7  decision
+    GT: '10% discount on the annual plan, renewals only, not new customers'
+    EX: 'Offer a 10% discount for renewals only, not new customers'
+
+0.8326  [PASS]  meeting6  task
+    GT: 'Pull vendor quotes for fulfillment'
+    EX: 'pull some quotes for new vendors for the fulfillment staff'
+
+0.8253  [PASS]  meeting1  task
+    GT: 'Renegotiate ad vendor contract, target 15% discount'
+    EX: 'renegotiate Adwender contract and get at least a 15% discount'
+
+0.7615  [PASS]  meeting3  task
+    GT: 'Email vendor about delayed shipment'
+    EX: 'follow up with the vendor about the delayed shipment'
+
+0.7464  [PASS]  meeting8  decision
+    GT: 'Switch ticketing tool to Linear, migration next month'
+    EX: 'Switching the ticketing tool to Linear'
+
+0.7123  [PASS]  meeting4  task
+    GT: 'Model revenue impact of the pricing rollback and send to Devika'
+    EX: 'model the revenue impact of the pricing change rollback and send it to SPEAKER_01'
+
+0.6972  [PASS]  meeting5  task
+    GT: 'Fix N+1 queries via eager loading'
+    EX: 'Fix the latency issue with eager loading'
+
+0.6699  [PASS]  meeting5  task
+    GT: "Write a postmortem on why the issue wasn't caught in code review"
+    EX: "Write up a short post mortem on why the latency issue wasn't caught in code review"
+
+0.6644  [PASS]  meeting2  task
+    GT: 'Send risk list to Meera'
+    EX: 'send the risk list by tomorrow'
+
+0.5198  [PASS]  meeting4  task
+    GT: 'Model revenue impact of the pricing rollback and send to Devika'
+    EX: "look into finance so they're not blindsided by the pricing change rollback"
+
+0.4949  [PASS]  meeting5  decision
+    GT: 'Fix the N+1 query issue this sprint, not blocking the release'
+    EX: 'Prioritize fixing the latency issue with eager loading this sprint'
+
+0.4787  [PASS]  meeting8  task
+    GT: 'Handle the Linear migration'
+    EX: 'handle migration to new ticketing tool'
+
+0.4619  [PASS]  meeting2  decision
+    GT: 'Launch on the 15th as planned, no delay, with hotfix support ready'
+    EX: 'Launch with the current API and patch live if needed'
+
+0.4298  [fail]  meeting7  task
+    GT: 'Update the pricing page copy for the renewal-only discount'
+    EX: 'update the sales deck'
+
+0.4140  [fail]  meeting7  task
+    GT: 'Update the sales deck'
+    EX: 'update the pricing page copy to reflect the renewal only discount'
+
+0.2860  [fail]  meeting3  task
+    GT: 'Email vendor about delayed shipment'
+    EX: 'send the client a call recap'
+
+0.2712  [fail]  meeting3  task
+    GT: 'Update onboarding doc with new steps'
+    EX: 'follow up with the vendor about the delayed shipment'
+
+0.2625  [fail]  meeting1  decision
+    GT: 'Cut marketing spend by 10% this quarter to offset the hiring freeze'
+    EX: 'pause the new CRM rollout until Q4'
+
+0.2625  [fail]  meeting1  decision
+    GT: 'Pause the new CRM rollout until Q4'
+    EX: 'cut marketing spend by 10% this quarter to offset the hiring freeze'
+
+0.2605  [fail]  meeting2  task
+    GT: 'On-call for hotfixes during the demo window'
+    EX: 'be on call from the 14th to the 16th of June'
+
+0.2232  [fail]  meeting8  decision
+    GT: 'Switch ticketing tool to Linear, migration next month'
+    EX: 'Moving stand up to 9:30 instead of 9, effective Monday'
+
+0.2075  [fail]  meeting3  task
+    GT: 'Email vendor about delayed shipment'
+    EX: 'update the onboarding doc with the new steps'
+
+0.2061  [fail]  meeting8  decision
+    GT: 'Switch ticketing tool to Linear, migration next month'
+    EX: 'Expense reports are now due by the 25th instead of the end of the month'
+
+0.1651  [fail]  meeting3  task
+    GT: 'Send client call recap'
+    EX: 'follow up with the vendor about the delayed shipment'
+
+0.1619  [fail]  meeting2  task
+    GT: 'Send risk list to Meera'
+    EX: 'be on call from the 14th to the 16th of June'
+
+0.1602  [fail]  meeting3  task
+    GT: "Book conference room for Thursday's review"
+    EX: 'follow up with the vendor about the delayed shipment'
+
+0.1477  [fail]  meeting8  decision
+    GT: 'Move standup to 9:30am, effective Monday'
+    EX: 'Switching the ticketing tool to Linear'
+
+0.1411  [fail]  meeting8  decision
+    GT: 'Expense reports due by the 25th instead of month-end'
+    EX: 'Moving stand up to 9:30 instead of 9, effective Monday'
+
+0.1376  [fail]  meeting3  task
+    GT: 'Update onboarding doc with new steps'
+    EX: "book the conference room for Thursday's review"
+
+0.1278  [fail]  meeting1  task
+    GT: 'Renegotiate ad vendor contract, target 15% discount'
+    EX: 'send the updated budget sheet to finance'
+
+0.1216  [fail]  meeting3  task
+    GT: "Book conference room for Thursday's review"
+    EX: 'update the onboarding doc with the new steps'
+
+0.1155  [fail]  meeting3  task
+    GT: 'Update onboarding doc with new steps'
+    EX: 'send the client a call recap'
+
+0.1146  [fail]  meeting1  task
+    GT: 'Send updated budget sheet to finance'
+    EX: 'renegotiate Adwender contract and get at least a 15% discount'
+
+0.1133  [fail]  meeting8  decision
+    GT: 'Expense reports due by the 25th instead of month-end'
+    EX: 'Switching the ticketing tool to Linear'
+
+0.1120  [fail]  meeting3  task
+    GT: 'Email vendor about delayed shipment'
+    EX: "book the conference room for Thursday's review"
+
+0.0995  [fail]  meeting8  decision
+    GT: 'Move standup to 9:30am, effective Monday'
+    EX: 'Expense reports are now due by the 25th instead of the end of the month'
+
+0.0719  [fail]  meeting3  task
+    GT: "Book conference room for Thursday's review"
+    EX: 'send the client a call recap'
+
+0.0672  [fail]  meeting2  task
+    GT: 'On-call for hotfixes during the demo window'
+    EX: 'send the risk list by tomorrow'
+
+0.0659  [fail]  meeting3  task
+    GT: 'Send client call recap'
+    EX: "book the conference room for Thursday's review"
+
+0.0475  [fail]  meeting5  task
+    GT: 'Fix N+1 queries via eager loading'
+    EX: "Write up a short post mortem on why the latency issue wasn't caught in code review"
+
+0.0455  [fail]  meeting3  task
+    GT: 'Send client call recap'
+    EX: 'update the onboarding doc with the new steps'
+
+0.0211  [fail]  meeting5  task
+    GT: "Write a postmortem on why the issue wasn't caught in code review"
+    EX: 'Fix the latency issue with eager loading'
+
