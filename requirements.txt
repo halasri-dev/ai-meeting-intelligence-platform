@@ -28,3 +28,9 @@ librosa
 # Q&A Agent / RAG vector store (modules/agents/vector_store.py) — local,
 # free, no API key
 chromadb
+
+# Relative deadline resolution (modules/agents/deadline_resolver.py) —
+# chosen over dateutil because it understands natural-language relative
+# phrases ("tomorrow", "next Friday") out of the box; dateutil's parser
+# is built for formatted date strings, not that
+dateparser

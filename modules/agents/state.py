@@ -33,6 +33,10 @@ class JudgeVerdict(TypedDict):
 
 class MeetingState(TypedDict, total=False):
     transcript: str
+    # ISO date (YYYY-MM-DD) the meeting actually happened -- the
+    # anchor for resolving relative deadlines ("tomorrow", "Friday").
+    # Falls back to today if not provided (see action_item_agent.py).
+    meeting_date: str
 
     summary: str
 

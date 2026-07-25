@@ -1,8 +1,10 @@
 import os
+from datetime import datetime
 
 from dotenv import load_dotenv
 from groq import Groq
 
+from modules.agents.deadline_resolver import resolve_deadline
 from modules.agents.llm_json import parse_llm_json
 from modules.agents.state import MeetingState
 
@@ -41,17 +43,25 @@ Return ONLY valid JSON, no extra text, no markdown:
       "text": "clear action item description",
       "owner": "first name of responsible person or Unassigned",
       "priority": "High or Medium or Low",
-      "deadline": "YYYY-MM-DD or null"
+      "raw_deadline": "the deadline exactly as said in the transcript, or null"
     }
   ]
 }
+
+For raw_deadline, report the deadline phrase VERBATIM — "tomorrow",
+"Friday", "by end of week", "next month", whatever was actually said.
+Do NOT compute, convert, or resolve it into a calendar date yourself —
+a separate deterministic step handles that using the real meeting
+date as an anchor, which you don't have access to. Reporting the raw
+phrase is the correct, complete answer for this field.
 
 Rules:
 - Only extract tasks that have a clear action verb
 - High priority: urgent / asap / critical / immediately
 - Low priority: later / low priority / whenever possible
 - Medium priority: everything else
-- Deadline null if not mentioned
+- raw_deadline null if no deadline was mentioned at all
+- Never compute a date for raw_deadline — report the phrase as said
 - Owner Unassigned if unclear, including an unresolved SPEAKER_XX label
 - Do not guess a name for a SPEAKER_XX label unless context clearly
   supports it
@@ -64,6 +74,15 @@ Rules:
 def action_item_agent(state: MeetingState) -> dict:
 
     transcript = state.get("transcript", "")
+
+    # Anchor for resolving relative deadlines. Falls back to today
+    # when not provided (e.g. ad-hoc/standalone calls) -- api.py wires
+    # the real meeting date through in the live pipeline.
+    meeting_date_str = state.get("meeting_date")
+    if meeting_date_str:
+        anchor_date = datetime.strptime(meeting_date_str, "%Y-%m-%d")
+    else:
+        anchor_date = datetime.now()
 
     print("[action_item_agent] Calling Groq...")
 
@@ -90,7 +109,7 @@ def action_item_agent(state: MeetingState) -> dict:
                 "text": str(t.get("text", "")).strip(),
                 "owner": str(t.get("owner", "Unassigned")).strip(),
                 "priority": _clean_priority(t.get("priority")),
-                "deadline": _clean_deadline(t.get("deadline")),
+                "deadline": resolve_deadline(t.get("raw_deadline"), anchor_date),
                 "source_agent": "action_item",
             }
             for t in result.get("tasks", [])
@@ -116,15 +135,3 @@ def _clean_priority(value) -> str:
     if v == "low":
         return "Low"
     return "Medium"
-
-
-def _clean_deadline(value):
-    from datetime import datetime
-
-    if not value or str(value).lower() in ("null", "none", "", "n/a"):
-        return None
-    try:
-        datetime.strptime(str(value), "%Y-%m-%d")
-        return str(value)
-    except ValueError:
-        return None

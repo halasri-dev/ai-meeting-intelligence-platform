@@ -800,6 +800,12 @@ def process_pipeline(audio_path: str, meeting_id: str):
     try:
         print(f"[pipeline] Start: {meeting_id}")
 
+        # The meeting record (with a real created_at) already exists —
+        # create_meeting() ran in /upload before this background task
+        # started. Used as the anchor for resolving relative deadlines
+        # ("tomorrow", "Friday") in the Action Item Agent.
+        meeting_date = get_meeting(meeting_id)["created_at"][:10]
+
         # STEP 1 — Transcription
         update_step(meeting_id, 1, "in_progress", "Transcribing audio...")
 
@@ -818,7 +824,10 @@ def process_pipeline(audio_path: str, meeting_id: str):
         # Decision Tracker agents in parallel, then conflict detection
         # and the Judge if a real conflict is found)
         update_step(meeting_id, 2, "in_progress", "Analysing with AI agents...")
-        graph_result = MEETING_GRAPH.invoke({"transcript": transcript})
+        graph_result = MEETING_GRAPH.invoke({
+            "transcript": transcript,
+            "meeting_date": meeting_date,
+        })
         summary = graph_result.get("summary", "")
 
         # Field-name adapter: the graph's TaskItem uses "text" for the

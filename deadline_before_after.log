@@ -1,0 +1,106 @@
+# Deadline resolution before/after -- controlled comparison
+# Generated: 2026-07-25T22:49:54.997182
+# Anchor meeting_date used: 2026-07-22
+
+==========================================================================================
+MEETING 1
+==========================================================================================
+
+OLD (n=2):
+  deadline=None             renegotiate Adwender contract and get at least a 15% discount
+  deadline=None             send the updated budget sheet to finance
+
+NEW (n=2):
+  deadline='2026-07-24'     renegotiate Adwender contract and get at least a 15% discount
+  deadline=None             send the updated budget sheet to finance
+
+==========================================================================================
+MEETING 2
+==========================================================================================
+
+OLD (n=2):
+  deadline=None             have Dave on standby for hot fixes during the demo window
+  deadline=None             send the risk list by tomorrow
+
+NEW (n=2):
+  deadline=None             have Dave on standby for hot fixes during the demo window
+  deadline='2026-07-23'     send the risk list
+
+==========================================================================================
+MEETING 3
+==========================================================================================
+
+OLD (n=4):
+  deadline=None             follow up with the vendor about the delayed shipment
+  deadline=None             update the onboarding doc with the new steps
+  deadline=None             send the client a call recap
+  deadline=None             book the conference room for Thursday's review
+
+NEW (n=4):
+  deadline='2026-07-22'     follow up with the vendor about the delayed shipment
+  deadline='2026-07-22'     update the onboarding doc with the new steps
+  deadline='2026-07-23'     send the client a call recap
+  deadline=None             book the conference room for Thursday's review
+
+==========================================================================================
+MEETING 4
+==========================================================================================
+
+OLD (n=2):
+  deadline=None             model the revenue impact of the pricing change rollback and send it to SPEAKER_01
+  deadline=None             look into finance so they're not blindsided by the pricing change rollback
+
+NEW (n=2):
+  deadline='2026-07-29'     model the revenue impact of the pricing change rollback and send it to SPEAKER_01
+  deadline=None             look into finance so they're not blindsided
+
+==========================================================================================
+MEETING 5
+==========================================================================================
+
+OLD (n=2):
+  deadline=None             Fix the latency issue with eager loading
+  deadline=None             Write up a short post mortem on why the latency issue wasn't caught in code review
+
+NEW (n=2):
+  deadline='2026-07-23'     fix the latency issue with eager loading
+  deadline='2026-07-24'     write up a short post mortem on why the latency issue wasn't caught in code review
+
+==========================================================================================
+MEETING 6
+==========================================================================================
+
+OLD (n=1):
+  deadline=None             pull some quotes for new vendors for the fulfillment staff
+
+NEW (n=1):
+  deadline=None             pull some quotes for switching vendors for the fulfillment staff
+
+==========================================================================================
+MEETING 7
+==========================================================================================
+
+OLD (n=2):
+  deadline=None             update the sales deck
+  deadline=None             update the pricing page copy to reflect the renewal only discount
+
+NEW (n=2):
+  deadline='2026-07-27'     update the sales deck
+  deadline='2026-07-27'     update the pricing page copy to reflect the renewal only discount
+
+==========================================================================================
+MEETING 8
+==========================================================================================
+
+OLD (n=1):
+  deadline=None             handle migration to new ticketing tool
+
+NEW (n=2):
+  deadline=None             handle migration to new ticketing tool
+  deadline='2026-07-25'     submit expense reports by the 25th
+
+==========================================================================================
+TOTALS
+==========================================================================================
+OLD: 0 resolved, 16 null (of 16 tasks)
+NEW: 11 resolved, 6 null (of 17 tasks)
