@@ -5,6 +5,7 @@ python-dotenv
 requests
 apscheduler
 openai-whisper
+imageio_ffmpeg
 groq
 pydantic
 boto3
