@@ -8,9 +8,9 @@ Render).
 
 > **Status: actively being hardened via an eval harness.** This
 > project's differentiator isn't "it works," it's that every fix below
-> is backed by a real before/after measurement, not a claim. One
-> diagnosis is currently in progress (see "In progress," below) —
-> shown honestly rather than glossed over.
+> is backed by a real before/after measurement, not a claim, including
+> the parts that didn't fully close (see the owner-attribution section
+> below) — shown honestly rather than glossed over.
 
 ---
 
@@ -107,23 +107,50 @@ null (ground truth has no firm deadline there, specifically testing
 that), 1 is a date-range that doesn't fit a single-date field, 2 are
 open gaps not yet root-caused.
 
-### In progress: owner attribution accuracy (~46%)
+### 4. Owner attribution: 46.7% → 60.0%, via a full failure-by-failure diagnosis
 
-Root-caused (partially, pending a full re-diagnosis currently blocked
-on Groq free-tier daily quota) to two distinct causes, not one bug:
-- Several test meetings never speak a name aloud in the audio at all —
-  the ground-truth owner exists only as script metadata, stripped
-  before speech synthesis, so no transcript-based method (diarization,
-  clever prompting) can recover it. A synthetic-data artifact, not a
-  pipeline defect.
-- Real ASR homophone drift ("Dev" transcribed as "Dave") and TTS
-  pronunciation spelling drift ("Ishaan" transcribed as "Ishawn") —
-  fixed via Soundex phonetic matching plus a fuzzy edit-distance
-  fallback in the scoring logic itself.
+A triple-level failure log (every mismatched ground-truth/extracted/
+transcript-line combination across all 8 meetings, not just the
+aggregate number) turned up two genuinely fixable prompt bugs in the
+Action Item Agent, plus two remaining causes that a prompt fix can't
+touch — documented honestly rather than left as one vague "46%".
 
-A full, fresh triple-level failure log (every mismatched
-ground-truth/extracted/transcript-line combination, not just aggregate
-stats) is queued and will replace this section once quota resets.
+**Fixed:**
+- **Delegator-vs-assignee confusion** — when a speaker delegates a
+  duty to a named third party ("I'll have Dave on standby for
+  hotfixes"), the agent was attributing the task to the raw
+  `SPEAKER_XX` label of the person *doing the delegating*, not the
+  named person actually responsible. Fixed by an explicit prompt rule:
+  the named third party wins over the speaker label.
+- **Team/role owners being rejected** — "IT will handle the Linear
+  migration" was extracted with owner `Unassigned` because the prompt
+  only accepted first names as valid owners. Fixed by explicitly
+  allowing a stated team/role name (e.g. "IT") as a valid owner value.
+- Also implemented (per the plan, correct behavior for real meetings
+  even though it moves 0 of these 8 cases): first-person commitments
+  ("I'll...", "I can...") now resolve to the current speaker's real
+  name if it's stated elsewhere in the transcript, and second-person
+  delegation ("can you...") resolves to the person being addressed —
+  under the same "only resolve if context genuinely supports it, else
+  Unassigned" rule as before.
+
+**Remaining gap, two distinct documented causes, not one:**
+- **5 of 8 mismatches — a synthetic-data ceiling, not a pipeline
+  defect.** Several test meetings never speak the owner's name aloud
+  in the audio at all (e.g. "Tanya:", "Om:" are script speaker labels
+  used only to pick a TTS voice, never uttered in the actual speech).
+  No transcript-based method — diarization, prompting, or otherwise —
+  can recover a name that was never spoken. Confirmed by cross-
+  checking the original meeting scripts, not assumed.
+- **1 of 8 — a residual ASR transcription artifact.** One meeting2
+  line garbled two real, spoken names into one on a single line
+  ("Dave, your on call... are June, send me the risk list..." —
+  "Arjun" collapsed into "are June" by Whisper). With no surviving
+  trace of the second name, the model reasonably attributes both
+  actions in that sentence to the one clean name it can still see.
+
+Full before/after mismatch logs: [`eval_owner_mismatches_before.log`](eval/eval_owner_mismatches_before.log),
+[`eval_owner_mismatches.log`](eval/eval_owner_mismatches.log).
 
 ---
 

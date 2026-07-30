@@ -1,0 +1,53 @@
+# Owner attribution mismatch log
+# Generated: 2026-07-30T12:52:28.212038
+# Owner accuracy: 9/15 (60.0%) of TEXT-MATCHED tasks only
+# Total mismatches logged (including never-matched tasks): 6
+
+==========================================================================================
+meeting2  text_similarity=0.748
+  GT owner: 'Arjun'
+  EX owner: 'Dave'
+  GT text:  'Send risk list to Meera'
+  EX text:  'send the risk list'
+  transcript line: 'SPEAKER_00: Dave, your on call from the 14th to the 16th are June, send me the risk list by tomorrow so I can\nSPEAKER_00: fly get to the client.'
+
+==========================================================================================
+meeting5  text_similarity=0.697
+  GT owner: 'Tanya'
+  EX owner: 'Unassigned'
+  GT text:  'Fix N+1 queries via eager loading'
+  EX text:  'fix the latency issue with eager loading'
+  transcript line: 'SPEAKER_00: I can fix it with eager loading.'
+
+==========================================================================================
+meeting5  text_similarity=0.67
+  GT owner: 'Tanya'
+  EX owner: 'Unassigned'
+  GT text:  "Write a postmortem on why the issue wasn't caught in code review"
+  EX text:  "write up a short post mortem on why the latency issue wasn't caught in code review"
+  transcript line: "SPEAKER_01: Also, can you write up a short post mortem on why this wasn't caught in code review?"
+
+==========================================================================================
+meeting6  text_similarity=0.773
+  GT owner: 'Aisha'
+  EX owner: 'Unassigned'
+  GT text:  'Pull vendor quotes for fulfillment'
+  EX text:  'pull some quotes for switching vendors for the fulfillment staff'
+  transcript line: 'SPEAKER_00: We might want to look at switching vendors for the fulfillment staff, costs are getting\nSPEAKER_00: weird.'
+
+==========================================================================================
+meeting7  text_similarity=1.0
+  GT owner: 'Om'
+  EX owner: 'Unassigned'
+  GT text:  'Update the sales deck'
+  EX text:  'update the sales deck'
+  transcript line: "SPEAKER_02: Got it, I'll update the sales deck by Monday."
+
+==========================================================================================
+meeting7  text_similarity=0.983
+  GT owner: 'Priti'
+  EX owner: 'Unassigned'
+  GT text:  'Update the pricing page copy for the renewal-only discount'
+  EX text:  'update the pricing page copy to reflect the renewal only discount'
+  transcript line: "SPEAKER_00: I'll update the pricing page copy to reflect the renewal only discount, same deadline."
+

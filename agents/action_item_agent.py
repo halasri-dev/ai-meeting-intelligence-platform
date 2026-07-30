@@ -28,20 +28,45 @@ says "Tanya, can you fix that?" and the very next turn is a different
 speaker agreeing to do it, that next speaker is likely Tanya. Only
 resolve a name when context genuinely supports it.
 
-If you cannot resolve a real name, the owner MUST be exactly
-"Unassigned" — never output a SPEAKER_XX label itself as the owner
-value. For example, if the responsible speaker is only ever
-identified as "SPEAKER_01" with no name ever mentioned for them
-anywhere in the transcript, the correct owner is "Unassigned", NOT
-"SPEAKER_01". A raw speaker label is not a name and must never appear
-in the owner field.
+Pay close attention to WHO a task actually belongs to, which is not
+always the person speaking:
+- Delegator vs. assignee: if a speaker assigns a duty to a named
+  THIRD PARTY (e.g. "I'll have Dave on standby for hotfixes"), the
+  owner is that named third party (Dave), NOT the speaker doing the
+  delegating, and never a raw SPEAKER_XX label for either person —
+  the explicitly named person always wins over the speaker label.
+- First-person self-commitment ("I'll...", "I can...", "I will...",
+  "let me..."): the owner is whoever is speaking that line. Resolve
+  that speaker's label to a real name the same way as above — only if
+  their name is genuinely stated elsewhere in the transcript. If it
+  is never stated, the owner is "Unassigned"; do not guess.
+- Second-person delegation ("can you...", "could you...", "will
+  you..."): the owner is whoever is being addressed. If that person
+  is named directly in the same sentence, use that name. If not, look
+  at whether the next turn is that same addressed person agreeing —
+  resolve their real name only if context genuinely supports it,
+  otherwise "Unassigned".
+
+Owners are not always individual people — a team or role name stated
+explicitly in the transcript (e.g. "IT will handle the migration",
+"the marketing team will follow up") is a valid owner value. Use it
+as stated; do not discard a clearly-named team/role owner just
+because it isn't a person's first name.
+
+If you cannot resolve a real name (or a clearly named team/role), the
+owner MUST be exactly "Unassigned" — never output a SPEAKER_XX label
+itself as the owner value. For example, if the responsible speaker is
+only ever identified as "SPEAKER_01" with no name ever mentioned for
+them anywhere in the transcript, the correct owner is "Unassigned",
+NOT "SPEAKER_01". A raw speaker label is not a name and must never
+appear in the owner field.
 
 Return ONLY valid JSON, no extra text, no markdown:
 {
   "tasks": [
     {
       "text": "clear action item description",
-      "owner": "first name of responsible person or Unassigned",
+      "owner": "first name of the person actually responsible, a named team/role, or Unassigned",
       "priority": "High or Medium or Low",
       "raw_deadline": "the deadline exactly as said in the transcript, or null"
     }
@@ -65,6 +90,10 @@ Rules:
 - Owner Unassigned if unclear, including an unresolved SPEAKER_XX label
 - Do not guess a name for a SPEAKER_XX label unless context clearly
   supports it
+- A named third party who a task is delegated TO is the owner, not
+  the speaker doing the delegating
+- A team/role name explicitly stated in the transcript (e.g. "IT") is
+  a valid owner — don't discard it for not being a person's name
 - Never put a SPEAKER_XX label in the owner field — it is either a
   resolved real name or exactly "Unassigned", nothing else
 - Do not fabricate tasks not in the transcript
