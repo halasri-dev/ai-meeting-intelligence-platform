@@ -12,21 +12,27 @@ a free-text extractor would just be testing one fallible parser against
 another.
 
 Matching extracted items to ground truth uses cosine similarity over
-the same MiniLM embeddings modules/agents/conflict_detector.py already
+the same MiniLM embeddings agents/conflict_detector.py already
 uses, since wording won't match exactly.
 """
 
 import difflib
+import os
 import re
 import sys
 
 import numpy as np
 
-from modules.agents.embeddings import cosine_similarity, embed_texts
-from modules.agents.graph import build_meeting_graph
-from modules.transcriber import transcribe_with_speakers
+# eval/ is a subfolder -- repo root (where agents/, services/ live)
+# needs to be on sys.path explicitly, since it's not the invoking
+# script's own directory.
+sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 
-AUDIO_DIR = "eval_audio"
+from agents.embeddings import cosine_similarity, embed_texts
+from agents.graph import build_meeting_graph
+from services.transcriber import transcribe_with_speakers
+
+AUDIO_DIR = os.path.join(os.path.dirname(os.path.abspath(__file__)), "eval_audio")
 
 # Calibrated against 54 real ground-truth/extracted pairs across all 8
 # meetings (25 known-same-item, 29 known-different), hand-classified

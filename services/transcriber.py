@@ -141,7 +141,7 @@ def _transcribe_aws(audio_path: str, meeting_id: str) -> str:
 
 def transcribe_with_speakers(audio_path: str) -> dict:
 
-    from modules.speaker_diarizer import diarize_audio
+    from services.speaker_diarizer import diarize_audio
 
     _ensure_ffmpeg()
 

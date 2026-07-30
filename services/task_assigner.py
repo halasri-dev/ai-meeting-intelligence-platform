@@ -1,5 +1,5 @@
 from datetime import datetime
-from modules.storage import get_employee_email
+from storage import get_employee_email
 
 
 def assign_tasks(tasks: list, source: str = "meeting") -> list:

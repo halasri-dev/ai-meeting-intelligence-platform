@@ -8,14 +8,24 @@ Does not modify MATCH_THRESHOLD. Reuses GROUND_TRUTH from eval_score.py
 so there's one source of truth for what's "correct" per meeting.
 """
 
+import os
+import sys
 from datetime import datetime
 
-from modules.agents.embeddings import cosine_similarity, embed_texts
-from modules.agents.graph import build_meeting_graph
-from modules.transcriber import transcribe_with_speakers
+# Explicit rather than relying on Python's "script's own directory
+# goes on sys.path" behavior, which doesn't apply the same way to
+# every invocation method -- same reasoning as the explicit
+# load_dotenv() in agents/graph.py.
+_SCRIPT_DIR = os.path.dirname(os.path.abspath(__file__))
+sys.path.insert(0, os.path.dirname(_SCRIPT_DIR))  # repo root: agents/, services/
+sys.path.insert(0, _SCRIPT_DIR)  # this dir: eval_score.py
+
+from agents.embeddings import cosine_similarity, embed_texts
+from agents.graph import build_meeting_graph
+from services.transcriber import transcribe_with_speakers
 from eval_score import GROUND_TRUTH, MATCH_THRESHOLD
 
-OUTPUT_PATH = "eval_match_scores.log"
+OUTPUT_PATH = os.path.join(_SCRIPT_DIR, "eval_match_scores.log")
 
 
 def collect_pairs(number, label, gt_texts, ex_texts):
@@ -46,7 +56,7 @@ def main():
     for number in range(1, 9):
         print(f"[meeting {number}] transcribing + running graph...")
 
-        diarized = transcribe_with_speakers(f"eval_audio/meeting{number}.mp3")
+        diarized = transcribe_with_speakers(os.path.join(_SCRIPT_DIR, "eval_audio", f"meeting{number}.mp3"))
         transcript = diarized["full_transcript"]
 
         result = graph.invoke({"transcript": transcript})

@@ -10,23 +10,49 @@ could differ due to transcription/LLM variance alone.
 """
 
 import importlib.util
+import os
+import subprocess
 import sys
+import tempfile
 from datetime import datetime
 
-from modules.transcriber import transcribe_with_speakers
+_SCRIPT_DIR = os.path.dirname(os.path.abspath(__file__))
+_REPO_ROOT = os.path.dirname(_SCRIPT_DIR)
+sys.path.insert(0, _REPO_ROOT)
 
-OLD_AGENT_PATH = "scratchpad_old_action_item_agent.py"  # copied in below
+from services.transcriber import transcribe_with_speakers
+
+# Commit right before the deadline-resolver fix landed, at the path the
+# Action Item Agent lived at back then (pre reorg into agents/) -- lets
+# us diff old vs. new behavior against identical transcripts instead of
+# relying on a hand-copied scratch file.
+OLD_COMMIT_REF = "d1f3c40"
+OLD_AGENT_PATH_AT_COMMIT = "modules/agents/action_item_agent.py"
 
 
 def load_old_agent():
-    spec = importlib.util.spec_from_file_location("old_action_item_agent", OLD_AGENT_PATH)
-    module = importlib.util.module_from_spec(spec)
-    spec.loader.exec_module(module)
-    return module.action_item_agent
+    old_source = subprocess.run(
+        ["git", "show", f"{OLD_COMMIT_REF}:{OLD_AGENT_PATH_AT_COMMIT}"],
+        capture_output=True, text=True, cwd=_REPO_ROOT, check=True,
+    ).stdout
+
+    with tempfile.NamedTemporaryFile(
+        mode="w", suffix=".py", delete=False, encoding="utf-8"
+    ) as tmp:
+        tmp.write(old_source)
+        tmp_path = tmp.name
+
+    try:
+        spec = importlib.util.spec_from_file_location("old_action_item_agent", tmp_path)
+        module = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(module)
+        return module.action_item_agent
+    finally:
+        os.remove(tmp_path)
 
 
 def main():
-    from modules.agents.action_item_agent import action_item_agent as new_agent
+    from agents.action_item_agent import action_item_agent as new_agent
 
     old_agent = load_old_agent()
 
@@ -38,7 +64,7 @@ def main():
 
     for number in range(1, 9):
         print(f"[meeting {number}] transcribing...")
-        diarized = transcribe_with_speakers(f"eval_audio/meeting{number}.mp3")
+        diarized = transcribe_with_speakers(os.path.join(_SCRIPT_DIR, "eval_audio", f"meeting{number}.mp3"))
         transcript = diarized["full_transcript"]
 
         state = {"transcript": transcript, "meeting_date": meeting_date}
@@ -52,7 +78,8 @@ def main():
             "new_tasks": new_result["raw_tasks"],
         })
 
-    with open("deadline_before_after.log", "w", encoding="utf-8") as f:
+    output_path = os.path.join(_SCRIPT_DIR, "deadline_before_after.log")
+    with open(output_path, "w", encoding="utf-8") as f:
         f.write("# Deadline resolution before/after -- controlled comparison\n")
         f.write(f"# Generated: {datetime.now().isoformat()}\n")
         f.write(f"# Anchor meeting_date used: {meeting_date}\n\n")
@@ -89,7 +116,7 @@ def main():
 
     print(f"\nOLD: {total_old_nonnull} resolved / {total_old_null} null")
     print(f"NEW: {total_new_nonnull} resolved / {total_new_null} null")
-    print("Wrote deadline_before_after.log")
+    print(f"Wrote {output_path}")
 
 
 if __name__ == "__main__":

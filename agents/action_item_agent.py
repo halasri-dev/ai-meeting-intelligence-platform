@@ -4,9 +4,9 @@ from datetime import datetime
 from dotenv import load_dotenv
 from groq import Groq
 
-from modules.agents.deadline_resolver import resolve_deadline
-from modules.agents.llm_json import parse_llm_json
-from modules.agents.state import MeetingState
+from agents.deadline_resolver import resolve_deadline
+from agents.llm_json import parse_llm_json
+from agents.state import MeetingState
 
 load_dotenv()
 

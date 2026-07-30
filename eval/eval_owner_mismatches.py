@@ -10,14 +10,19 @@ eval_score.py's real functions so this reflects the actual current
 scoring behavior, not a reimplementation of it.
 """
 
+import os
 import sys
 from datetime import datetime
 
-from modules.agents.graph import build_meeting_graph
-from modules.transcriber import transcribe_with_speakers
+_SCRIPT_DIR = os.path.dirname(os.path.abspath(__file__))
+sys.path.insert(0, os.path.dirname(_SCRIPT_DIR))  # repo root: agents/, services/
+sys.path.insert(0, _SCRIPT_DIR)  # this dir: eval_score.py
+
+from agents.graph import build_meeting_graph
+from services.transcriber import transcribe_with_speakers
 from eval_score import GROUND_TRUTH, owners_match, greedy_match, split_sentences, find_relevant_line
 
-OUTPUT_PATH = "eval_owner_mismatches.log"
+OUTPUT_PATH = os.path.join(_SCRIPT_DIR, "eval_owner_mismatches.log")
 
 
 def main():
@@ -31,7 +36,7 @@ def main():
     for number in meeting_numbers:
         print(f"[meeting {number}] transcribing + running graph...")
 
-        diarized = transcribe_with_speakers(f"eval_audio/meeting{number}.mp3")
+        diarized = transcribe_with_speakers(os.path.join(_SCRIPT_DIR, "eval_audio", f"meeting{number}.mp3"))
         transcript = diarized["full_transcript"]
         sentences = split_sentences(transcript)
 

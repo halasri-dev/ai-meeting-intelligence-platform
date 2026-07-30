@@ -4,8 +4,8 @@ from datetime import datetime
 from dotenv import load_dotenv
 from groq import Groq
 
-from modules.agents.llm_json import parse_llm_json
-from modules.agents.vector_store import retrieve_chunks
+from agents.llm_json import parse_llm_json
+from agents.vector_store import retrieve_chunks
 
 load_dotenv()
 

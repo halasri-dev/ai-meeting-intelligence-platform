@@ -1,5 +1,5 @@
-from modules.storage import update_meeting
-from modules.email_sender import send_employee_task_email
+from storage import update_meeting
+from services.email_sender import send_employee_task_email
 
 
 def approve_meeting(meeting: dict):

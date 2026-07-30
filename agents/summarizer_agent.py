@@ -3,8 +3,8 @@ import os
 from dotenv import load_dotenv
 from groq import Groq
 
-from modules.agents.llm_json import parse_llm_json
-from modules.agents.state import MeetingState
+from agents.llm_json import parse_llm_json
+from agents.state import MeetingState
 
 load_dotenv()
 

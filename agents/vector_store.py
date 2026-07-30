@@ -3,7 +3,7 @@ import re
 
 import chromadb
 
-from modules.agents.embeddings import embed_texts
+from agents.embeddings import embed_texts
 
 CHROMA_PATH = os.path.join("data", "chroma")
 COLLECTION_NAME = "meeting_transcripts"

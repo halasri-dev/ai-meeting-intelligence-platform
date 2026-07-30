@@ -7,13 +7,13 @@ from langgraph.graph import END, START, StateGraph
 # the graph is ever invoked, and that shouldn't depend on import order.
 load_dotenv()
 
-from modules.agents.action_item_agent import action_item_agent
-from modules.agents.conflict_detector import detect_conflicts
-from modules.agents.decision_tracker_agent import decision_tracker_agent
-from modules.agents.finalize import finalize
-from modules.agents.judge_agent import judge_agent
-from modules.agents.state import MeetingState
-from modules.agents.summarizer_agent import summarizer_agent
+from agents.action_item_agent import action_item_agent
+from agents.conflict_detector import detect_conflicts
+from agents.decision_tracker_agent import decision_tracker_agent
+from agents.finalize import finalize
+from agents.judge_agent import judge_agent
+from agents.state import MeetingState
+from agents.summarizer_agent import summarizer_agent
 
 
 def _route_after_conflicts(state: MeetingState) -> str:

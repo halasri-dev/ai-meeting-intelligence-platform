@@ -1,7 +1,7 @@
 import itertools
 
-from modules.agents.embeddings import cosine_similarity, embed_texts
-from modules.agents.state import MeetingState
+from agents.embeddings import cosine_similarity, embed_texts
+from agents.state import MeetingState
 
 # INTERIM value, not calibrated. A guessed 0.75 default measured 0.454
 # on a genuine task/decision conflict during smoke-testing (paraphrase

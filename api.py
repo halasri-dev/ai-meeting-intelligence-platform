@@ -18,16 +18,16 @@ from apscheduler.schedulers.background import BackgroundScheduler
 
 load_dotenv()
 
-from modules.transcriber import transcribe_audio, transcribe_with_speakers
-from modules.task_assigner import assign_tasks
-from modules.email_sender import send_manager_approval_email
-from modules.approval_manager import approve_meeting, reject_meeting
-from modules.slack_notifier import send_slack_notification
-from modules.reminder_engine import run_reminder_engine
-from modules.agents.graph import build_meeting_graph
-from modules.agents.vector_store import ingest_meeting
-from modules.agents.qa_agent import qa_agent
-from modules.storage import (
+from services.transcriber import transcribe_audio, transcribe_with_speakers
+from services.task_assigner import assign_tasks
+from services.email_sender import send_manager_approval_email
+from services.approval_manager import approve_meeting, reject_meeting
+from services.slack_notifier import send_slack_notification
+from services.reminder_engine import run_reminder_engine
+from agents.graph import build_meeting_graph
+from agents.vector_store import ingest_meeting
+from agents.qa_agent import qa_agent
+from storage import (
     create_meeting, update_meeting, get_meeting,
     get_all_meetings, save_tasks, save_decisions, init_steps,
     update_step, get_steps, update_task_status,

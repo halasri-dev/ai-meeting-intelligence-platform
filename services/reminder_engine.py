@@ -1,6 +1,6 @@
 from datetime import datetime
-from modules.storage import get_all_meetings
-from modules.email_sender import send_email
+from storage import get_all_meetings
+from services.email_sender import send_email
 
 
 def run_reminder_engine():

@@ -1,4 +1,4 @@
-from modules.agents.state import MeetingState
+from agents.state import MeetingState
 
 
 def finalize(state: MeetingState) -> dict:
