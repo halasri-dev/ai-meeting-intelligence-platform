@@ -219,4 +219,8 @@ python main.py
   when the Judge Agent fires) remain provisional, unlike the
   eval-scoring `MATCH_THRESHOLD` — no equivalent real-distribution
   calibration has been done for them yet.
-- Owner attribution accuracy diagnosis is incomplete (see above).
+- Owner attribution partially improved (46.7% → 60.0%) via two fixed
+  prompt bugs; the remaining gap has two precisely diagnosed causes
+  (synthetic audio never speaking some names aloud, and one residual
+  ASR name-collision artifact) — see the Owner Attribution section
+  above for full detail.
