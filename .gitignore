@@ -4,3 +4,8 @@ __pycache__/
 venv/
 data/
 uploads/
+
+# Personal project-instructions file (name, salary/career context) --
+# needed locally for context across sessions, not meant for a public repo
+claude.md
+CLAUDE.md
